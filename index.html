@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetsMatch by Hochi - Prototipo</title>
+  <style>
+    /*
+      Estilos generales: utilizar una paleta amigable con toques
+      de turquesa y naranja para reflejar energía y diversión.
+      Las secciones se muestran/ocultan mediante clases. Las
+      tarjetas, botones e inputs se estilizan con bordes suaves
+      y colores de fondo claros para que la experiencia sea
+      acogedora para amantes de mascotas.
+    */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fefefe;
+      color: #333;
+    }
+    header {
+      background: #00A8A8;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      width: 90%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #00A8A8;
+    }
+    .step {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    .step.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"], input[type="email"], select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    input[type="radio"], input[type="checkbox"] {
+      margin-right: 6px;
+    }
+    .btn {
+      display: inline-block;
+      background: #00A8A8;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn.secondary {
+      background: #FFB703;
+      color: #333;
+    }
+    .btn:disabled {
+      background: #bbb;
+      cursor: not-allowed;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      color: #00A8A8;
+    }
+    .card p {
+      margin: 4px 0;
+    }
+    .chat-box {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      height: 200px;
+      overflow-y: auto;
+      background: #f7f7f7;
+      margin-bottom: 10px;
+    }
+    .chat-message {
+      margin: 5px 0;
+    }
+    .chat-message.me {
+      text-align: right;
+      color: #00A8A8;
+    }
+    .disclaimer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #777;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PetsMatch by Hochi</h1>
+  </header>
+  <div class="container">
+    <!-- Paso 1: Registro del usuario -->
+    <div id="step1" class="step active">
+      <h2>Registro de usuario</h2>
+      <label for="username">Nombre completo:</label>
+      <input type="text" id="username" placeholder="Tu nombre" required>
+      <label for="userphone">Número de teléfono:</label>
+      <input type="text" id="userphone" placeholder="Tu teléfono" required>
+      <label for="useremail">Correo electrónico:</label>
+      <input type="email" id="useremail" placeholder="tu@correo.com" required>
+      <label>¿Tienes una mascota?</label>
+      <label><input type="radio" name="hasPet" value="yes">Sí</label>
+      <label><input type="radio" name="hasPet" value="no">No</label>
+      <button class="btn" onclick="submitRegistration()">Continuar</button>
+    </div>
+
+    <!-- Paso 2: Perfil de la mascota -->
+    <div id="step2" class="step">
+      <h2>Perfil de tu mascota</h2>
+      <label for="petname">Nombre de la mascota:</label>
+      <input type="text" id="petname" placeholder="Nombre de tu mascota">
+      <label for="petage">Edad (años):</label>
+      <input type="number" id="petage" min="0" placeholder="Edad">
+      <label>Sexo:</label>
+      <label><input type="radio" name="petsex" value="Macho">Macho</label>
+      <label><input type="radio" name="petsex" value="Hembra">Hembra</label>
+      <label>Tipo:</label>
+      <label><input type="radio" name="pettipo" value="Perro">Perro</label>
+      <label><input type="radio" name="pettipo" value="Gato">Gato</label>
+      <label for="petbreed">Raza:</label>
+      <input type="text" id="petbreed" placeholder="Raza de tu mascota (criolla o definida)">
+      <button class="btn" onclick="submitPetProfile()">Continuar</button>
+      <button class="btn secondary" onclick="goBack(1)">Regresar</button>
+    </div>
+
+    <!-- Paso 3: Definir objetivos -->
+    <div id="step3" class="step">
+      <h2>Selecciona tus objetivos</h2>
+      <label><input type="checkbox" id="goal_match">Buscar pareja para apareamiento</label>
+      <label><input type="checkbox" id="goal_adopt">Adoptar una mascota</label>
+      <label><input type="checkbox" id="goal_give">Poner a tu mascota en adopción</label>
+      <label><input type="checkbox" id="goal_event">Organizar eventos (fiestas, socialización)</label>
+      <button class="btn" onclick="submitGoals()">Continuar</button>
+      <button class="btn secondary" onclick="goBack( (userHasPet ? 2 : 1) )">Regresar</button>
+    </div>
+
+    <!-- Paso 4: Membresía -->
+    <div id="step4" class="step">
+      <h2>Activa tu membresía</h2>
+      <p>Para contactar a otros dueños y usar el chat, es necesaria una membresía activa.</p>
+      <p><strong>Precio:</strong> S/ 9,90 al mes (renovación automática)</p>
+      <button class="btn" onclick="subscribeMembership()">Activar membresía</button>
+      <button class="btn secondary" onclick="goBack(3)">Regresar</button>
+    </div>
+
+    <!-- Paso 5: Explora perfiles de mascotas -->
+    <div id="step5" class="step">
+      <h2>Explora mascotas</h2>
+      <div id="cardsContainer"></div>
+      <button class="btn secondary" onclick="goBack( (userHasPet ? 2 : 1) )">Regresar</button>
+    </div>
+
+    <!-- Paso 6: Chat -->
+    <div id="step6" class="step">
+      <h2 id="chatWithTitle">Chat</h2>
+      <div class="chat-box" id="chatBox"></div>
+      <input type="text" id="chatInput" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter'){sendMessage();}">
+      <button class="btn" onclick="sendMessage()">Enviar</button>
+      <button class="btn secondary" onclick="exitChat()">Regresar</button>
+    </div>
+
+    <!-- Pie de página con el descargo de responsabilidad -->
+    <div class="disclaimer">
+      <p>Descargo de responsabilidad: PetsMatch by Hochi no se responsabiliza por la verificación legal o sanitaria de las mascotas. Toda verificación recae en los dueños.</p>
+    </div>
+  </div>
+
+  <script>
+    /*
+      Variables globales para administrar el flujo de la aplicación.
+      userHasPet determina si se debe mostrar el perfil de mascota.
+      selectedPet almacena la mascota seleccionada para chatear.
+      isMember indica si se ha activado la membresía.
+      chatHistory guarda los mensajes intercambiados.
+    */
+    let userHasPet = false;
+    let isMember = false;
+    let selectedPet = null;
+    let chatHistory = [];
+    
+    // Oculta todas las secciones y muestra la indicada
+    function showStep(id) {
+      const steps = document.querySelectorAll('.step');
+      steps.forEach(step => step.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Paso 1: procesar registro
+    function submitRegistration() {
+      const name = document.getElementById('username').value.trim();
+      const phone = document.getElementById('userphone').value.trim();
+      const email = document.getElementById('useremail').value.trim();
+      const hasPetOption = document.querySelector('input[name="hasPet"]:checked');
+      if (!name || !phone || !email || !hasPetOption) {
+        alert('Por favor, complete todos los campos.');
+        return;
+      }
+      userHasPet = (hasPetOption.value === 'yes');
+      // Según si tiene mascota, avanzar al paso correspondiente
+      if (userHasPet) {
+        showStep('step2');
+      } else {
+        showStep('step3');
+      }
+    }
+
+    // Paso 2: procesar perfil de mascota
+    function submitPetProfile() {
+      const petName = document.getElementById('petname').value.trim();
+      const petAge = document.getElementById('petage').value.trim();
+      const petSex = document.querySelector('input[name="petsex"]:checked');
+      const petType = document.querySelector('input[name="pettipo"]:checked');
+      if (!petName || petAge === '' || !petSex || !petType) {
+        alert('Por favor, ingrese los datos de su mascota.');
+        return;
+      }
+      // Guardar datos de la mascota (en esta demo no se usan aún)
+      showStep('step3');
+    }
+
+    // Paso 3: procesar objetivos
+    function submitGoals() {
+      // Recopilar objetivos seleccionados (en esta demo se ignoran)
+      // Si el usuario no selecciona nada, mostrar alerta
+      const goals = document.querySelectorAll('#step3 input[type="checkbox"]:checked');
+      if (goals.length === 0) {
+        alert('Seleccione al menos un objetivo.');
+        return;
+      }
+      // Pasar a la membresía
+      showStep('step4');
+    }
+
+    // Paso 4: activar membresía
+    function subscribeMembership() {
+      isMember = true;
+      // Simular pago exitoso y pasar a explorar mascotas
+      alert('¡Gracias por activar tu membresía! Ahora puedes interactuar con otros usuarios.');
+      // Generar las tarjetas de ejemplo y mostrar paso5
+      generatePetCards();
+      showStep('step5');
+    }
+
+    // Volver a un paso anterior
+    function goBack(stepNumber) {
+      switch(stepNumber) {
+        case 1:
+          showStep('step1');
+          break;
+        case 2:
+          showStep('step2');
+          break;
+        case 3:
+          showStep('step3');
+          break;
+        default:
+          showStep('step1');
+      }
+    }
+
+    // Generar tarjetas de mascotas de muestra
+    function generatePetCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '';
+      // Datos de ejemplo de mascotas
+      const pets = [
+        {
+          name: 'Luna',
+          age: 3,
+          sex: 'Hembra',
+          type: 'Perro',
+          breed: 'Criolla',
+          goal: 'Apareamiento',
+          img: 'petsmatch_dog.png'
+        },
+        {
+          name: 'Max',
+          age: 2,
+          sex: 'Macho',
+          type: 'Gato',
+          breed: 'Criollo',
+          goal: 'Adopción',
+          img: 'petsmatch_cat.png'
+        },
+        {
+          name: 'Bella',
+          age: 4,
+          sex: 'Hembra',
+          type: 'Gato',
+          breed: 'Persa',
+          goal: 'Eventos',
+          img: 'petsmatch_cat.png'
+        },
+        {
+          name: 'Rocky',
+          age: 1,
+          sex: 'Macho',
+          type: 'Perro',
+          breed: 'Labrador',
+          goal: 'Adopción',
+          img: 'petsmatch_dog.png'
+        }
+      ];
+      pets.forEach(pet => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${pet.img}" alt="${pet.name}">
+          <h3>${pet.name}</h3>
+          <p><strong>Edad:</strong> ${pet.age} años</p>
+          <p><strong>Sexo:</strong> ${pet.sex}</p>
+          <p><strong>Tipo:</strong> ${pet.type}</p>
+          <p><strong>Objetivo:</strong> ${pet.goal}</p>
+          <button class="btn" onclick="viewPet('${pet.name}', '${pet.type}', '${pet.goal}')">Conectar</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Ver detalles de una mascota y abrir chat
+    function viewPet(name, type, goal) {
+      selectedPet = { name, type, goal };
+      if (!isMember) {
+        alert('Debes activar la membresía para contactar a otros dueños.');
+        showStep('step4');
+        return;
+      }
+      // Reiniciar chat y mostrar información
+      chatHistory = [
+        { from: 'otro', message: `Hola, soy el dueño de ${name}. ¿En qué te puedo ayudar?` },
+        { from: 'me', message: `Me interesa tu mascota para ${goal.toLowerCase()}.` }
+      ];
+      updateChatBox();
+      document.getElementById('chatWithTitle').textContent = `Chat con dueño de ${name}`;
+      showStep('step6');
+    }
+
+    // Actualizar la vista del chat
+    function updateChatBox() {
+      const chatBox = document.getElementById('chatBox');
+      chatBox.innerHTML = '';
+      chatHistory.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'chat-message ' + (item.from === 'me' ? 'me' : '');
+        div.textContent = item.message;
+        chatBox.appendChild(div);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Enviar un nuevo mensaje
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (message === '') return;
+      chatHistory.push({ from: 'me', message });
+      // Respuesta automática simple
+      chatHistory.push({ from: 'otro', message: '¡Gracias por tu mensaje! Pronto me pondré en contacto.' });
+      input.value = '';
+      updateChatBox();
+    }
+
+    // Salir del chat y volver a la lista de mascotas
+    function exitChat() {
+      selectedPet = null;
+      showStep('step5');
+    }
+  </script>
+</body>
+</html>
